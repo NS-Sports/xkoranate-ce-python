@@ -22,6 +22,7 @@ import logging
 import os
 import platform
 import sys
+import time
 import traceback
 from logging.handlers import RotatingFileHandler
 
@@ -64,6 +65,11 @@ def setup():
         __version__ = "unknown"
 
     logger.info("xkoranate %s starting on %s / Python %s", __version__, platform.platform(), platform.python_version())
+    age = processAge()
+    if age is not None:
+        # time from launch to Python running — on Windows, mostly the
+        # antivirus scanning the bundled DLLs
+        logger.info("process started %.1fs ago", age)
     if sys.platform.startswith("linux"):
         try:
             logger.info("glibc %s", os.confstr("CS_GNU_LIBC_VERSION"))
@@ -73,6 +79,32 @@ def setup():
     sys.excepthook = _handleException
     _logger = logger
     return logger
+
+
+def processAge():
+    """Seconds since this process was created, or None where unknown."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            from ctypes import wintypes
+
+            times = [wintypes.FILETIME() for _ in range(4)]
+            kernel32 = ctypes.windll.kernel32
+            kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            if not kernel32.GetProcessTimes(kernel32.GetCurrentProcess(), *map(ctypes.byref, times)):
+                return None
+            created = times[0].dwHighDateTime << 32 | times[0].dwLowDateTime
+            # FILETIME counts 100ns ticks from 1601-01-01
+            return time.time() - (created / 1e7 - 11644473600)
+        if sys.platform.startswith("linux"):
+            with open("/proc/self/stat") as f:
+                startTicks = int(f.read().rsplit(")", 1)[1].split()[19])
+            with open("/proc/uptime") as f:
+                uptime = float(f.read().split()[0])
+            return uptime - startTicks / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError, AttributeError):
+        pass
+    return None
 
 
 def _handleException(excType, excValue, tb):
