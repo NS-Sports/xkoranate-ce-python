@@ -64,10 +64,11 @@ build_app.bat
 :: -> dist\xkoranate\xkoranate.exe
 ```
 
-The build bundles the `sports/` definitions directory alongside the app
-(`Contents/Resources/sports/` on macOS, `sports/` next to the exe/binary on
-Windows/Linux). Sport parameter files are plain XML and remain user-editable
-there. The PyInstaller spec also bundles the `qdarktheme` and `qtawesome`
+The build ships the `sports/` definitions directory with the app: inside the
+bundle at `xkoranate.app/Contents/Resources/sports/` on macOS, and directly
+beside the executable at `dist/xkoranate/sports/` on Windows/Linux (not in
+PyInstaller's `_internal/` folder). Sport parameter files are plain XML and
+remain user-editable there. The PyInstaller spec also bundles the `qdarktheme` and `qtawesome`
 data files so the theme and icons work in the frozen app.
 
 On Linux, PyInstaller only bundles a shared library into `dist/` if it can
