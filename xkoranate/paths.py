@@ -9,12 +9,20 @@ from PySide6.QtCore import QSettings
 
 def resourceRoot():
     if getattr(sys, "frozen", False):
-        # PyInstaller .app: Contents/MacOS/<exe>; resources in Contents/Resources
-        bundleDir = os.path.dirname(sys.executable)
-        resources = os.path.normpath(os.path.join(bundleDir, "..", "Resources"))
-        if os.path.isdir(os.path.join(resources, "sports")):
-            return resources
-        return getattr(sys, "_MEIPASS", bundleDir)
+        exeDir = os.path.dirname(sys.executable)
+        meipass = getattr(sys, "_MEIPASS", None)
+        candidates = [
+            # Windows/Linux onedir: sports/ sits beside the executable
+            exeDir,
+            # macOS .app: Contents/MacOS/<exe>, resources in Contents/Resources
+            os.path.normpath(os.path.join(exeDir, "..", "Resources")),
+            # older builds that bundled sports/ inside PyInstaller's _internal/
+            meipass,
+        ]
+        for root in candidates:
+            if root and os.path.isdir(os.path.join(root, "sports")):
+                return root
+        return meipass or exeDir
     # development: repository root (parent of this package)
     return os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 
