@@ -88,22 +88,10 @@ jobs:
             *) echo "::error::xkoranate-bin is '$got', expected ${{ matrix.arch }}"; exit 1 ;;
           esac
 
-      - name: Verify app actually launches
-        # A bundle existing doesn't mean it opens — a missing Info.plist key,
-        # a data file collected under the wrong Resources path, etc. would
-        # all still pass the check above but crash on first launch.
-        run: |
-          "dist/xkoranate.app/Contents/MacOS/xkoranate" &
-          pid=$!
-          sleep 5
-          if ! kill -0 "$pid" 2>/dev/null; then
-            echo "::error::xkoranate.app exited before the launch check completed"
-            wait "$pid" || true
-            exit 1
-          fi
-          kill "$pid"
-          wait "$pid" 2>/dev/null || true
-          echo "xkoranate.app launched and stayed running"
+      - name: Verify the app's window appears
+        # A running process isn't enough — it can be up with no window on
+        # screen. Waits for the app to log its main window reaching the screen.
+        run: tools/launch_check.sh dist/xkoranate.app/Contents/MacOS/xkoranate
 
   build-windows-app:
     name: Build Windows app
@@ -128,18 +116,10 @@ jobs:
         run: |
           if (-not (Test-Path "dist\xkoranate\xkoranate.exe")) { exit 1 }
 
-      - name: Verify exe actually launches
-        # The exe existing doesn't mean it opens — a missing bundled DLL or
-        # data file would still pass the check above but crash on first run.
-        run: |
-          $proc = Start-Process -FilePath "dist\xkoranate\xkoranate.exe" -PassThru
-          Start-Sleep -Seconds 5
-          if ($proc.HasExited) {
-            Write-Error "xkoranate.exe exited before the launch check completed"
-            exit 1
-          }
-          Stop-Process -Id $proc.Id -Force
-          Write-Host "xkoranate.exe launched and stayed running"
+      - name: Verify the exe's window appears
+        # A running process isn't enough — users have seen xkoranate.exe in
+        # Task Manager with no window. Waits for a real top-level window.
+        run: .\tools\launch_check.ps1 -Exe dist\xkoranate\xkoranate.exe
 
   build-linux-app:
     name: Build Linux app
@@ -229,22 +209,12 @@ jobs:
         # runner raises the glibc floor again, this fails exactly like it
         # would on a user's machine.
         run: |
-          docker run --rm -v "$PWD/dist/xkoranate:/app:ro" ubuntu:22.04 bash -c '
+          docker run --rm -v "$PWD/dist/xkoranate:/app:ro" -v "$PWD/tools:/tools:ro" ubuntu:22.04 bash -c '
             set -e
             apt-get update -qq
             apt-get install -y -qq xvfb libegl1 libgl1 >/dev/null
             cp -r /app /tmp/xkoranate && cd /tmp/xkoranate
             Xvfb :99 -screen 0 1024x768x24 &
             sleep 1
-            DISPLAY=:99 ./xkoranate &
-            pid=$!
-            sleep 5
-            if ! kill -0 "$pid" 2>/dev/null; then
-              echo "::error::xkoranate binary exited before the launch check completed"
-              wait "$pid" || true
-              exit 1
-            fi
-            kill "$pid"
-            wait "$pid" 2>/dev/null || true
-            echo "xkoranate launched and stayed running with no system deps beyond libegl1/libgl1"
+            DISPLAY=:99 /tools/launch_check.sh ./xkoranate
           '
