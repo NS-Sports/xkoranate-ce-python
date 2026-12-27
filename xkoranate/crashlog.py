@@ -91,6 +91,8 @@ def processAge():
             times = [wintypes.FILETIME() for _ in range(4)]
             kernel32 = ctypes.windll.kernel32
             kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            # without argtypes ctypes passes the pseudo-handle (-1 as an unsigned 64-bit int) as a C int and overflows
+            kernel32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
             if not kernel32.GetProcessTimes(kernel32.GetCurrentProcess(), *map(ctypes.byref, times)):
                 return None
             created = times[0].dwHighDateTime << 32 | times[0].dwLowDateTime
@@ -102,7 +104,7 @@ def processAge():
             with open("/proc/uptime") as f:
                 uptime = float(f.read().split()[0])
             return uptime - startTicks / os.sysconf("SC_CLK_TCK")
-    except (OSError, ValueError, IndexError, AttributeError):
+    except Exception:  # diagnostics only: must never stop startup
         pass
     return None
 
