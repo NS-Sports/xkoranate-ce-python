@@ -27,6 +27,9 @@ class XkorH2HParadigm(XkorSQISParadigm):
         scoreType = ("score" if str_ == "" else str_)
         homeGoals = int(self.s.h2hScore("etScore", home.athlete.rpSkill, away.athlete.rpSkill))
         awayGoals = int(self.s.h2hScore("etScore", away.athlete.rpSkill, home.athlete.rpSkill))
+        # in sports with a walk-off (baseball), the side listed second bats
+        # last, so the game ends as soon as it goes ahead
+        awayGoals = self._walkOffRuns(awayGoals, homeGoals)
 
         rule = self._extraTimeRule()
         if rule:
