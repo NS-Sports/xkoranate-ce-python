@@ -2,6 +2,8 @@
 # a Windows onedir exe, or a Linux onedir binary depending on the host OS.
 # Build with: .venv/bin/pyinstaller --noconfirm xkoranate.spec
 
+import os
+import shutil
 import sys
 
 from PyInstaller.utils.hooks import collect_all
@@ -19,13 +21,18 @@ for _pkg in ("qdarktheme", "qtawesome"):
     _binaries += b
     _hiddenimports += h
 
+# On macOS the sports definitions go inside the .app (Contents/Resources/
+# sports). On Windows/Linux they're copied next to the executable after
+# COLLECT (see the end of this file) instead of into PyInstaller's _internal/
+# folder, so users can find and edit them like in the old C++ release.
+_appDatas = [("xkoranate/icons", "xkoranate/icons")]
+if sys.platform == "darwin":
+    _appDatas.append(("sports", "sports"))
+
 a = Analysis(
     ["launcher.py"],
     pathex=[],
-    datas=[
-        ("sports", "sports"),
-        ("xkoranate/icons", "xkoranate/icons"),
-    ] + _datas,
+    datas=_appDatas + _datas,
     binaries=_binaries,
     hiddenimports=_hiddenimports,
     excludes=[
@@ -79,8 +86,15 @@ coll = COLLECT(
 )
 
 # macOS gets a proper .app bundle; Windows/Linux ship as the onedir COLLECT
-# output produced above (dist/xkoranate/xkoranate[.exe]).
-if sys.platform == "darwin":
+# output produced above (dist/xkoranate/xkoranate[.exe]), with the editable
+# sports folder beside the executable (xkoranate/paths.py looks there first).
+if sys.platform != "darwin":
+    shutil.copytree(
+        os.path.join(SPECPATH, "sports"),
+        os.path.join(DISTPATH, "xkoranate", "sports"),
+        dirs_exist_ok=True,
+    )
+else:
     app = BUNDLE(
         coll,
         name="xkoranate.app",

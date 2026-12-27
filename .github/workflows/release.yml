@@ -114,6 +114,13 @@ jobs:
       - name: Build xkoranate.exe
         run: .\build_app.bat
 
+      - name: Verify sports folder sits beside the exe
+        # Users edit these XML files by hand, so they must be next to
+        # xkoranate.exe, not hidden in PyInstaller's _internal\ folder.
+        run: |
+          if (-not (Test-Path "dist\xkoranate\sports" -PathType Container)) { Write-Error "dist\xkoranate\sports is missing"; exit 1 }
+          if (Test-Path "dist\xkoranate\_internal\sports") { Write-Error "sports was bundled into _internal"; exit 1 }
+
       - name: Verify exe actually launches
         # The exe existing doesn't mean it opens — a missing bundled DLL or
         # data file would still produce a valid exe that crashes on first
@@ -206,6 +213,13 @@ jobs:
 
       - name: Build xkoranate binary
         run: ./build_app.sh
+
+      - name: Verify sports folder sits beside the binary
+        # Users edit these XML files by hand, so they must be next to the
+        # binary, not hidden in PyInstaller's _internal/ folder.
+        run: |
+          test -d dist/xkoranate/sports
+          test ! -e dist/xkoranate/_internal/sports
 
       - name: Verify binary launches self-contained (no runtime deps beyond the GPU driver)
         # Running this on the build runner itself would prove nothing — it
