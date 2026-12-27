@@ -8,7 +8,7 @@ from .help import help_action
 from .icons import icon, icon_action
 from .mainwindow import XkorMainWindow
 from .paths import appSettings, sportsDir
-from . import theme
+from . import startuplog, theme
 from .variant import toStringList
 
 # (search path prefix, settings key) for each directory the app remembers
@@ -134,6 +134,8 @@ class XkorApplication(QApplication):
         self.mainWindow.setWindowIcon(icon("xkoranate"))
 
         self.mainWindow.show()
+        startuplog.logWindowState("startup: main window shown", self.mainWindow)
+        startuplog.watchFirstExpose(self.mainWindow)
 
     def loadSports(self):
         self.refreshSearchPaths()

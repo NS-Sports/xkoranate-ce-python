@@ -1,9 +1,12 @@
+import logging
 import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 
 from xkoranate.application import XkorApplication
+
+_log = logging.getLogger("xkoranate")
 
 
 def main():
@@ -14,8 +17,11 @@ def main():
 
     app = XkorApplication(sys.argv)
     app.loadSports()
+    _log.info("startup: sports loaded")
 
-    sys.exit(app.exec())
+    code = app.exec()
+    _log.info("exiting with code %s", code)
+    sys.exit(code)
 
 
 if __name__ == "__main__":
