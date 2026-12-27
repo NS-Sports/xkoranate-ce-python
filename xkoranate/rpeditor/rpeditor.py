@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QDoubleSpinBox,
                                QFormLayout, QGridLayout, QHBoxLayout,
                                QRadioButton, QVBoxLayout, QWidget)
 
+from ..rplist import MAX_RELATIVE_EFFECT
 from ..ui.dialogs import confirm
 from ..ui.widgets import discard
 from ..variant import toString
@@ -84,9 +85,10 @@ class XkorRPEditor(QWidget):
                 self.m_useTeamBonus.setChecked(True)
             else:
                 self.m_useParticipantBonus.setChecked(True)
-            self.m_bonusEffect.setValue(data.rpEffect())
             self.m_rpCalcType.setCurrentIndex(self.m_rpCalcType.findData(data.rpCalculationType()))
             self.updateRPBonusWidget()
+            # after the formula, which sets the highest effect allowed
+            self.m_bonusEffect.setValue(data.rpEffect())
             self.m_rpBonus.setBonuses(data.bonuses())
             self.m_rpBonus.setOptions(data.rpOptions())
             self.m_rpBonus.setMaxBonus(data.maxBonus())
@@ -130,6 +132,7 @@ class XkorRPEditor(QWidget):
             else:
                 self.m_rpBonus = XkorOlympicRPBonusWidget()
 
+            self.m_bonusEffect.setMaximum(MAX_RELATIVE_EFFECT if newRPCalcType == "relative" else 100)
             if not self.isLoading:
                 # while loading, m_data is still the outgoing list
                 self.updateData()

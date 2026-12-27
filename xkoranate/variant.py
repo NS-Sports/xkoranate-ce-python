@@ -74,11 +74,6 @@ def toInt(v):
             return 0
 
 
-def toUInt(v):
-    n = toInt(v)
-    return n if n >= 0 else 0
-
-
 def toBool(v):
     if v is None:
         return False

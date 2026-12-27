@@ -724,3 +724,48 @@ def test_reopening_after_a_discard_does_not_ask_again(qapp, tableGenerator, monk
     assert asked == [1]
     assert qapp.tg is not tg and qapp.tg.isVisible()
     assert qapp.tg.generator.matches.toPlainText() == ""
+
+
+def test_importing_results_saved_by_a_windows_program_keeps_every_match(qapp, tmp_path):
+    f = tmp_path / "results.txt"
+    f.write_bytes("Aquilla 3–1 Busby\n".encode("cp1252"))
+    w = _generator(qapp)
+
+    w.importResults(str(f))  # the dash was lost, and the match with it
+
+    assert len(w.matchesList) == 1
+
+
+def _order(t):
+    return [[row.name() for row in tier] for tier in t.data]
+
+
+# A draws all four; B and C beat each other once, so with 2 for a win all
+# three are level and with 3 for a win A is behind
+LEVEL_ON_TWO_FOR_A_WIN = [("A", "B", 0, 0), ("B", "A", 0, 0), ("A", "C", 0, 0), ("C", "A", 0, 0),
+                          ("B", "C", 1, 0), ("C", "B", 1, 0)]
+
+
+@pytest.mark.parametrize("win, order", [(2, [["A", "B", "C"]]), (3, [["B", "C"], ["A"]])])
+def test_head_to_head_points_follow_the_tables_points(win, order):
+    t = make_table(win=win, criteria=["h2hPoints"], matches=LEVEL_ON_TWO_FOR_A_WIN)
+    t.generate()
+    assert [sorted(tier) for tier in _order(t)] == order
+
+
+def test_head_to_head_points_count_overtime_results():
+    t = make_table(criteria=["h2hPoints"], ot_win=2, ot_loss=1,
+                   matches=[("A", "B", 1, 0, "OT"), ("B", "A", 1, 0)])
+    t.generate()
+    assert _order(t) == [["B"], ["A"]]  # 3 + 1 against 2 + 0
+
+
+def test_the_results_grid_lines_up_when_the_leaders_are_level(qapp):
+    from PySide6.QtCore import Qt
+
+    w = _generator(qapp)
+    w.showResultsGrid.setCheckState(Qt.Checked)
+    w.matches.setPlainText("Ann 1–1 Bob\nAnn 0–0 Cat\nBob 0–0 Cat")
+    w.generateTable()
+    ann = w.table.toPlainText().splitlines()[1]
+    assert ann.endswith(" —   1–1  0–0")

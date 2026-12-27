@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sport version="0.3">
-<name>Lacrosse—xkoranate formula</name>
+<name>Lacrosse—xkoranate formula (decreased blowouts)</name>
 <discipline>Lacrosse</discipline>
-<event/> <!-- only one scorinator is available for this sport -->
+<event>xkoranate formula (decreased blowouts)</event>
 <scorinator/>
 
 <paradigm>xkoranate-h2h</paradigm>

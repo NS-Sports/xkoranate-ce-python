@@ -31,7 +31,7 @@ class XkorShootingCompetition(XkorAbstractCompetition):
         p = self._newParadigm(qualifying="true") if matchday == 0 else self._newParadigm()
 
         self.resultsBuf[matchday] = ""
-        sl = self.startList.groups[0]
+        sl = self._wholeField()
 
         # figure out who we’re scorinating
         athleteList = []
@@ -97,7 +97,7 @@ class XkorShootingCompetition(XkorAbstractCompetition):
 
         # save the qualifiers
         if matchday == 0:
-            cutoff = len(results) if toInt(self.userOpt.get("cutoff")) == 0 else toInt(self.userOpt.get("cutoff"))
+            cutoff = min(toInt(self.userOpt.get("cutoff")) or len(results), len(results))
             qualifiedAthletes = []
             qualifyingScores = []
             for i in range(cutoff):

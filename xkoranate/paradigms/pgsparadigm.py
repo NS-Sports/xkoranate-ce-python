@@ -92,7 +92,6 @@ class XkorPGSParadigm(XkorTimedParadigm):
 
                         self._setAttempt(homeResult, i, 0, "")
                         self._setAttempt(awayResult, i, thisScore, self.formatScore(thisScore))
-                print(totalHomeScore, totalAwayScore, file=sys.stderr)
 
             homeResult.setOutput(self.outputLine(homeResult))
             awayResult.setOutput(self.outputLine(awayResult) + "\n")

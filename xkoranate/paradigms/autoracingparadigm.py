@@ -43,7 +43,7 @@ class XkorAutoRacingParadigm(XkorTimedParadigm):
         useAttributes = toString(self.userOpt.get("skillType")) == "attributes"
 
         reliability = (toDouble(ath.property("reliability")) if useAttributes
-                       else ath.skill * 10)
+                       else ath.rpSkill * 10)
         if self.s.randUniform() < reliabilityCoeff / (1 + reliability):
             return XkorResult(sys.float_info.max,
                               toString(self.opt.get("unreliableText", "DNF")) + f" lap {lap}",
@@ -59,7 +59,7 @@ class XkorAutoRacingParadigm(XkorTimedParadigm):
         else:
             lapTime = lapRecord + lapVariance * math.pow(
                 self.s.randUniform() * randCoeff + randOffset,
-                skillCoeff * (ath.skill * 9 + 1))
+                skillCoeff * (ath.rpSkill * 9 + 1))
 
         lapTime = self.roundScore(lapTime)
         return XkorResult(lapTime, self.formatScore(lapTime), ath)
@@ -88,8 +88,6 @@ class XkorAutoRacingParadigm(XkorTimedParadigm):
             for j in range(laps):
                 result = self.individualResult(i, j + 1)
 
-                if j == 0:
-                    print(startingGridPenalty, file=sys.stderr)
                 # the grid penalty goes on the first lap's time, not its text
                 self._appendAttempt(r, result.score() + (startingGridPenalty if j == 0 else 0),
                                     result.scoreString())

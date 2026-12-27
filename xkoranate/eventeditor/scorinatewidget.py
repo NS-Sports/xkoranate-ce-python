@@ -219,8 +219,12 @@ class XkorScorinateWidget(QWidget):
             return
 
         if filename != "":
-            with open(filename, "w", encoding="utf-8") as f:
-                f.write(self.textedit.document().toPlainText())
+            try:
+                with open(filename, "w", encoding="utf-8") as f:
+                    f.write(self.textedit.document().toPlainText())
+            except OSError as e:
+                QMessageBox.critical(self, "xkoranate", "Could not save ‘%s’: %s" % (filename, e.strerror))
+                return
 
             path = QDir(filename)
             path.cdUp()  # go up from the file to the directory

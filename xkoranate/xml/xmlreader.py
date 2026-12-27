@@ -11,7 +11,7 @@ from .xmlbasereader import XkorXmlBaseReader
 class XkorXmlReader(XkorXmlBaseReader):
     def __init__(self, filename):
         super().__init__()
-        self.m_rpList = None
+        self.m_rpList = XkorRPList()  # for a file without one
         self.m_events = []  # list of (uuid.UUID, XkorEvent) pairs
         self.readDocument(filename, "scorinationFile", "This file is not an xkoranate version 0.3 file.")
 

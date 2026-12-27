@@ -104,6 +104,12 @@ def _points(sorter, rows):
     return _ranked(sorter.points.pointsFor)
 
 
+def _h2hPoints(sorter, rows):
+    teams = [r.name() for r in rows]
+    points = {r.name(): sorter.points.pointsFor(r.h2hRow(teams)) for r in rows}
+    return _ranked(lambda r: points[r.name()])
+
+
 def _alphabetical(sorter, rows):
     # QString::localeAwareCompare(a.name(), b.name()) < 0; if we're sorting
     # on alphabetical order, the teams are tied!
@@ -124,7 +130,7 @@ SORT_RULES = {
     "h2hGoalDifference": ("Head-to-head goal difference", _h2hRule("h2hGoalDifference")),
     "h2hGoalsAgainst": ("Head-to-head goals against", _h2hRule("h2hGoalsAgainst", LOWER)),
     "h2hGoalsFor": ("Head-to-head goals for", _h2hRule("h2hGoalsFor")),
-    "h2hPoints": ("Head-to-head points", _h2hRule("h2hPoints")),
+    "h2hPoints": ("Head-to-head points", _h2hPoints),
     "h2hWins": ("Head-to-head wins", _h2hRule("h2hWins")),
     "homeGoalsAgainst": ("Home goals conceded", _rule("homeGoalsAgainst", LOWER)),
     "homeLosses": ("Home losses", _rule("homeLosses", LOWER)),

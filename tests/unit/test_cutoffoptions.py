@@ -34,3 +34,8 @@ def test_changing_the_cutoff_changes_the_text(qapp, cls):
 
     assert widget.explanation.text() == cls.cutoffText % "3rd"
     assert widget.options["cutoff"] == 3
+
+
+def test_the_cutoff_place_reads_right_past_100(qapp):
+    widget = XkorShootingCompetitionOptions({"cutoff": 111})
+    assert widget.explanation.text() == widget.cutoffText % "111th"

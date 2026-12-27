@@ -195,7 +195,6 @@ class XkorTimedParadigm(XkorAbstractParadigm):
             priorAttempts = len(toList(r.result.get("attempts")))
             for j in range(priorAttempts, priorAttempts + toInt(self.opt.get("attempts", 1))):
                 attemptTypeCount = len(attemptTypes)
-                print(j, attemptTypeCount, file=sys.stderr)
                 if attemptTypeCount > 0 and j >= attemptTypeCount:
                     result = self.individualResult(i, toString(attemptTypes[attemptTypeCount - 1]))
                 elif attemptTypeCount > 0:
@@ -227,7 +226,6 @@ class XkorTimedParadigm(XkorAbstractParadigm):
             for i in self.res:
                 if "causesAdvancement" in i.result:
                     advancements += 1
-            print(advancements, file=sys.stderr)
 
             self.comparisonFunction().sort(self.res)
             for i in range(advancements):

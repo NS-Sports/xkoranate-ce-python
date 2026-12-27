@@ -60,6 +60,28 @@ def parent_folder(filename):
     return path.canonicalPath()
 
 
+def read_text_file(parent, filename):
+    """The text of a file the user picked, or None once they've been told it
+    can't be read. Files that aren't UTF-8 are taken as Windows-1252, which
+    is what older Windows programs save."""
+    try:
+        with open(filename, "rb") as f:
+            data = f.read()
+    except OSError as e:
+        QMessageBox.critical(parent, "xkoranate", "Could not read ‘%s’: %s" % (filename, e.strerror))
+        return None
+    for encoding in ("utf-8-sig", "cp1252"):
+        try:
+            text = data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+        if "\0" not in text:  # UTF-16 or not text at all
+            return text
+    QMessageBox.critical(parent, "xkoranate",
+                         "Could not read ‘%s’: save it as UTF-8 text and try again" % filename)
+    return None
+
+
 def brand_pixmap(widget, size=None):
     """The xkoranate icon, scaled for use as a QMessageBox.setIconPixmap()."""
     iconSize = size or widget.style().pixelMetric(QStyle.PM_MessageBoxIconSize)

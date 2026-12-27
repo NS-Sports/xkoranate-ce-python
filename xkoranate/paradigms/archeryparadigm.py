@@ -27,9 +27,9 @@ class XkorArcheryParadigm(XkorAbstractParadigm):
                 score = 0
                 for j in range(toInt(self.opt.get("arrowsPerTiebreak"))):
                     if maxScore != 0 and not scorePointForX:
-                        score += min(self.generateArrowScore(self.adjustSkill(i.skill)), maxScore)
+                        score += min(self.generateArrowScore(self.adjustSkill(i.rpSkill)), maxScore)
                     else:
-                        score += self.generateArrowScore(self.adjustSkill(i.skill))
+                        score += self.generateArrowScore(self.adjustSkill(i.rpSkill))
                 result.result["tbScore"] = (
                     toDouble(result.result.get("tbScore"))
                     + score / pow(toDouble(self.opt.get("maxScore")) * 2,
@@ -50,11 +50,11 @@ class XkorArcheryParadigm(XkorAbstractParadigm):
                 while homeScore == awayScore and tries < 3:
                     for i in range(toInt(self.opt.get("arrowsPerTiebreak"))):
                         if maxScore != 0 and not scorePointForX:
-                            homeScore += min(self.generateArrowScore(self.adjustSkill(home.skill)), maxScore)
-                            awayScore += min(self.generateArrowScore(self.adjustSkill(away.skill)), maxScore)
+                            homeScore += min(self.generateArrowScore(self.adjustSkill(home.rpSkill)), maxScore)
+                            awayScore += min(self.generateArrowScore(self.adjustSkill(away.rpSkill)), maxScore)
                         else:
-                            homeScore += self.generateArrowScore(self.adjustSkill(home.skill))
-                            awayScore += self.generateArrowScore(self.adjustSkill(away.skill))
+                            homeScore += self.generateArrowScore(self.adjustSkill(home.rpSkill))
+                            awayScore += self.generateArrowScore(self.adjustSkill(away.rpSkill))
                     tries += 1
                 if homeScore == awayScore:
                     homeLots = self.s.randUniform()

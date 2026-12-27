@@ -77,3 +77,12 @@ def test_adjustRank_survives_a_degenerate_range():
     # weakest, which is what 0.0 would generate for a score-based sport
     assert sl.adjustRank(1.0) == 0.5
     assert sl.adjustRank(5.0) == 0.5
+
+
+def test_a_skill_below_the_minimum_plays_as_the_minimum():
+    """It came out negative, which crashed the NSFS and LISA formulas."""
+    sl = XkorSignupList()
+    sl.setMinRank(10)
+    sl.setMaxRank(20)
+    assert sl.adjustRank(5) == 0
+    assert sl.adjustRank(15) == 0.5

@@ -64,3 +64,16 @@ def test_a_round_robin_with_nobody_in_it_has_no_matchdays(qapp):
     c.init(XkorStartList(), None, {}, {}, {})
     assert c.matchdays() == 0
     assert c.matchdayNames() == []
+
+
+def test_a_failed_export_says_so(qapp, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    from xkoranate.eventeditor.scorinatewidget import XkorScorinateWidget
+
+    shown = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda parent, title, text: shown.append(text))
+
+    XkorScorinateWidget().exportResults(str(tmp_path / "missing" / "results.txt"))
+
+    assert len(shown) == 1

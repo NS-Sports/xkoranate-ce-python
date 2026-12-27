@@ -96,7 +96,7 @@ class XkorNSFSGridironParadigm(XkorAbstractH2HParadigm):
         while homeAttacks > 0 or awayAttacks > 0:
             # home scores
             for i in range(len(pointValues)):
-                j = self._binomialDraw(homeAttacks, homePScore[i], trace=True)
+                j = self._binomialDraw(homeAttacks, homePScore[i])
                 if j >= 0:
                     homeScore += j * toInt(pointValues[i])
                     homeAttacks -= j  # use the remaining attacks for other purposes
@@ -104,7 +104,7 @@ class XkorNSFSGridironParadigm(XkorAbstractH2HParadigm):
                         homeScore += self.generateConversions(j)
             # away scores
             for i in range(len(pointValues)):
-                j = self._binomialDraw(awayAttacks, awayPScore[i], trace=True)
+                j = self._binomialDraw(awayAttacks, awayPScore[i])
                 if j >= 0:
                     awayScore += j * toInt(pointValues[i])
                     awayAttacks -= j  # use the remaining attacks for other purposes

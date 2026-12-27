@@ -12,9 +12,6 @@ class XkorAbstractOptionsWidget(QWidget):
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.options = dict(opts)
 
-    def getOptions(self):
-        return dict(self.options)
-
     def setOptions(self, newOptions):
         self.options = dict(newOptions)
         self.optionsChanged.emit(self.options)

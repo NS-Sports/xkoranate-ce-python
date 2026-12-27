@@ -1,6 +1,7 @@
 """The bonuses page: loading a bonus list shows it as it is, and asks nothing."""
 
 import pytest
+from builders import make_athletes, make_event
 
 from xkoranate.rpeditor import rpeditor
 from xkoranate.rplist import XkorRPList
@@ -60,3 +61,20 @@ def test_changing_the_formula_by_hand_still_asks(qapp, asked):
     assert len(asked) == 1
     assert editor.m_rpCalcType.currentData() == "olympic"  # Cancel put it back
     assert editor.m_rpBonus.bonuses() == {"AAA": {"bonus": 5.0}}
+
+
+def test_a_relative_effect_stops_short_of_100(qapp, asked):
+    """The relative formula divides by 100 − effect."""
+    editor = rpeditor.XkorRPEditor()
+    for formula, highest in (("relative", 99.9), ("olympic", 100)):
+        loaded = bonusList(formula)
+        loaded.setRPEffect(100)
+        editor.setData(loaded)
+        assert editor.m_bonusEffect.value() == highest
+
+
+def test_a_saved_relative_effect_of_100_still_plays():
+    rpl = bonusList("relative", {"AAA": 1.0})
+    rpl.setRPEffect(100)
+    athletes = make_event(make_athletes(3)).makeStartList(rpl).groups[0].athletes
+    assert max(a.rpSkill for a in athletes) == athletes[0].rpSkill == 1

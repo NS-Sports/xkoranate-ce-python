@@ -94,14 +94,9 @@ class XkorCompetitionSelector(QWidget):
         self.competitionChanged.emit(newComp)
 
         # check whether this competition has an options dialog
-        try:
-            from ..competitions.competitionfactory import XkorCompetitionFactory
+        from ..competitions.competitionfactory import XkorCompetitionFactory
 
-            c = XkorCompetitionFactory.newCompetition(newComp)
-        except ImportError:
-            # the competitions package is being ported concurrently; once it is
-            # complete this branch is unreachable
-            return
+        c = XkorCompetitionFactory.newCompetition(newComp)
 
         self._discardOptionsWidget()
 

@@ -2,7 +2,7 @@
 <sport version="0.3">
 	<name>Field hockey—NSFS formula</name>
 	<discipline>Field hockey</discipline>
-	<event/> <!-- only one scorinator is available for this sport -->
+	<event>NSFS formula</event>
 	<scorinator/>
 	
 	<paradigm>nsfs</paradigm>

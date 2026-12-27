@@ -10,7 +10,6 @@ from xkoranate.variant import (
     toList,
     toString,
     toStringList,
-    toUInt,
 )
 
 
@@ -77,16 +76,6 @@ def test_toDouble(value, expected):
 ])
 def test_toInt(value, expected):
     assert toInt(value) == expected
-
-
-@pytest.mark.parametrize("value,expected", [
-    (5, 5),
-    (-5, 0),
-    ("-3", 0),
-    ("4", 4),
-])
-def test_toUInt(value, expected):
-    assert toUInt(value) == expected
 
 
 @pytest.mark.parametrize("value,expected", [

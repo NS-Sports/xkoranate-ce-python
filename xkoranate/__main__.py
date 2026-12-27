@@ -1,6 +1,8 @@
 from xkoranate import crashlog
-from xkoranate.main import main
 
 if __name__ == "__main__":
-    crashlog.setup()
+    crashlog.setup()  # before the import, so a failure there is logged too
+
+    from xkoranate.main import main
+
     main()
