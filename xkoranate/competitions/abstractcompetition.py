@@ -130,6 +130,13 @@ class XkorAbstractCompetition:
         unchanged when there's nothing it can mark."""
         return text
 
+    def _wholeField(self):
+        """Every group's athletes as one group, for competitions that rank a
+        single field. Anyone entered in several groups competes once."""
+        groups = self.startList.groups
+        athletes = {a.id: a for g in groups for a in g.athletes}
+        return XkorStartListGroup(", ".join(g.name for g in groups if g.athletes), list(athletes.values()))
+
     @staticmethod
     def _savedAthlete(athletes, savedId):
         """A copy of the athlete in `athletes` with the saved id string

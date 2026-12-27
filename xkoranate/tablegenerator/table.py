@@ -221,17 +221,9 @@ class XkorTable(XkorPointsAccessors):
                         rval += ("undef" if j.played() == 0
                                  else "%.3f" % (j.wins() / j.played())).rjust(k.width)
                     elif k.columnType == "resultsGrid":
-                        gridLine = ""
-                        for yIndex, y in enumerate(self.data):
-                            for z in y:
-                                if yIndex != 0:
-                                    gridLine += "  "
-                                result = j.result(z.name())
-                                if result[0] >= 0:
-                                    gridLine += qNumber(result[0]) + "–" + qNumber(result[1])
-                                else:
-                                    gridLine += " — "
-                        rval += gridLine.rjust(k.width)
+                        results = [j.result(z.name()) for y in self.data for z in y]
+                        rval += "  ".join(qNumber(a) + "–" + qNumber(b) if a >= 0 else " — "
+                                          for a, b in results).rjust(k.width)
                 rval += "\n"
                 acc += 1
             rank = acc

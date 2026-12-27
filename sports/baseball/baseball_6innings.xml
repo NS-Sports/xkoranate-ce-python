@@ -2,7 +2,7 @@
  <sport version="0.3">
  <name>Baseball—LLWS formula</name>
  <discipline>Baseball</discipline>
- <event>NSFS3 formula</event>
+ <event>LLWS formula</event>
  <scorinator /> <!-- only one scorinator is needed for this event -->
  <paradigm>nsfs-baseball</paradigm>
  <paradigmOptions>

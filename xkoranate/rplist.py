@@ -1,3 +1,7 @@
+# the relative formula divides by 100 − effect
+MAX_RELATIVE_EFFECT = 99.9
+
+
 class XkorRPList:
     def __init__(self):
         self.m_competitionName = ""

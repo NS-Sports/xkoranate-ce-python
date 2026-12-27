@@ -24,7 +24,7 @@ class XkorArcheryCompetition(XkorAbstractCompetition):
         p = self._newParadigm(rankingRound="true")
 
         self.resultsBuf[matchday] = ""
-        sl = self.startList.groups[0]
+        sl = self._wholeField()
         p.scorinate(list(sl.athletes))
 
         # if there’s a tie, deal with it

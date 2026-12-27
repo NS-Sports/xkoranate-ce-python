@@ -145,15 +145,12 @@ class XkorSportSelector(QWidget):
 
             # load the sports
             from ..xml.xmlindex import XkorXmlIndex
-            from ..xml.xmlsportreader import XkorXmlSportReader
 
             x = XkorXmlIndex()
             x.traverse("sports:./")
 
-            s = x.getAllFiles()
-            for key in sorted(s):  # std::map iterates in sorted-key order
-                r = XkorXmlSportReader(s[key])
-                model.insertSport(r.sport())
+            for sport in x.getAllSports():
+                model.insertSport(sport)
             self.sportView.reset()
 
             self.setSelectedSport(sportName)

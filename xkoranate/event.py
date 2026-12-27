@@ -1,5 +1,6 @@
 from .athlete import BYE_ID, makeBye
 from .exceptions import XkorSearchFailedException
+from .rplist import MAX_RELATIVE_EFFECT
 from .signuplist import XkorSignupList
 from .startlist import XkorStartList, XkorStartListGroup
 
@@ -79,7 +80,8 @@ class XkorEvent:
                         else:
                             a.rpBonus = rpList.bonus(a.name)
                         if rpList.useWGStyleBonus():
-                            a.rpSkill = a.skill + a.rpBonus * (100 / (100 - rpList.rpEffect()) - 1)
+                            effect = min(rpList.rpEffect(), MAX_RELATIVE_EFFECT)
+                            a.rpSkill = a.skill + a.rpBonus * (100 / (100 - effect) - 1)
                             if a.rpSkill > maxRPSkill:
                                 maxRPSkill = a.rpSkill
                         else:

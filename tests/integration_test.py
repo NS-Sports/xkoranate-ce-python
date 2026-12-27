@@ -1222,3 +1222,37 @@ def test_inter_conference_markers_count_cross_games(editor, tournament):
     editor.ee.setData(ev, XkorRPList())
     w = editor.ee.scorinateWidget
     assert not w.qualificationBox.isHidden()
+
+
+# ------------------------------------------- competitions that rank one field
+
+@pytest.mark.parametrize("sportName, competition", [
+    ("Ad’ihani pentathlon—Men’s—Event 1", "multipleRun"),
+    ("Archery, field—Men’s barebow individual—Unmarked targets", "archery"),
+    ("Shooting—Men’s 10 m air pistol", "shooting"),
+])
+def test_every_group_competes(sport_index, rng, sportName, competition):
+    """Only the first group did; the rest were left out without a word."""
+    ev, sport = event_for(sport_index, rng, sportName, groups=[4, 4], competition=competition)
+    c = play(ev, sport)
+    for md in range(c.matchdays()):
+        assert [a.name for a in ev.signupList().athletes() if a.name not in c.results(md)] == []
+
+
+def test_a_shooting_cutoff_above_the_field_sends_everyone_through(sport_index, rng):
+    ev, sport = event_for(sport_index, rng, "Shooting—Men’s 10 m air pistol", n=6,
+                          competition="shooting", options={"cutoff": 8})
+    play(ev, sport)
+    assert len(ev.competitionOptions()["qualifiers"]) == 6
+
+
+@pytest.mark.parametrize("sportName", ["Auto racing—Round 1", "Auto racing—Round 2"])
+def test_roleplay_bonuses_count_in_auto_racing(sport_index, sportName):
+    def results(bonuses):
+        rpl = XkorRPList()
+        rpl.setRPEffect(100)
+        rpl.setBonuses({nation: {"bonus": value} for nation, value in bonuses.items()})
+        ev, sport = event_for(sport_index, Mt19937(1), sportName, n=4, competition="standard")
+        return play(ev, sport, ev.makeStartList(rpl)).results(0)
+
+    assert results({"AAA": 1.0}) != results({"DDD": 1.0})

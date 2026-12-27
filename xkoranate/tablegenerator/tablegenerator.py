@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout,
                                QPlainTextEdit, QSpinBox, QWidget)
 
 from ..ui.dialogs import (ask_file_name, ask_save_changes, open_file_dialog, parent_folder,
-                          resolved_search_path)
+                          read_text_file, resolved_search_path)
 from ..ui.fonts import monospace_font
 from ..variant import toString
 from .decider import parseMatchLine
@@ -205,9 +205,10 @@ class XkorTableGenerator(QWidget):
             open_file_dialog(self.importDialog, self.importResults)
             return
 
-        with open(filename, "rb") as f:
-            data = f.read()
-        self.matches.appendPlainText(data.decode("utf-8", errors="replace"))
+        text = read_text_file(self, filename)
+        if text is None:
+            return
+        self.matches.appendPlainText(text)
         self.generateTable()
 
         self.resultImportDirectoryChanged.emit(parent_folder(filename))

@@ -144,6 +144,10 @@ class XkorSignupListEditor(QWidget):
         # field ranked 0-100 was otherwise scorinated on its raw ranks.
         if self._maxRankMode() == "manual":
             self._raiseMaxAboveParticipants()
+        # Likewise anyone below the floor would play as if they were on it.
+        if self._usesMinSkill:
+            skills = [a.skill for a in self.athletes.athletes()]
+            self.minRank.setValue(min(skills + [self.minRank.value()]))
 
     def _pinMaxToParticipantsChanged(self, _state):
         self._applyMaxRankMode()

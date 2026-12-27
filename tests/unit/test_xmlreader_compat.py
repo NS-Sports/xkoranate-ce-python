@@ -178,3 +178,9 @@ def test_style_mods_parse_as_numbers_with_either_separator(tmp_path):
     expected = [-0.5, 0.25, 1.5]
     for athletes in (pretty.signupList().athletes(), commas.signupList().athletes()):
         assert [toDouble(_styles(a)) for a in athletes] == pytest.approx(expected)
+
+
+def test_a_file_without_a_bonus_list_gets_an_empty_one(tmp_path):
+    f = tmp_path / "event.xml"
+    f.write_text('<?xml version="1.0"?><scorinationFile version="0.3"></scorinationFile>')
+    assert XkorXmlReader(str(f)).rpList().bonuses() == {}  # was None, which crashed on save

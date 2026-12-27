@@ -107,7 +107,7 @@ class XkorMultipleRunCompetition(XkorAbstractCompetition):
         p = self._newParadigm(runNumber=matchday)
 
         self.resultsBuf[matchday] = ""
-        sl = self.startList.groups[0]
+        sl = self._wholeField()
 
         # figure out who we’re scorinating
         athleteList = []

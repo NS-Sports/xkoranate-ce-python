@@ -103,7 +103,8 @@ def _showCrashDialog():
         box.setIcon(QMessageBox.Icon.Critical)
         box.setWindowTitle("xkoranate hit a problem")
         box.setText(
-            "xkoranate ran into an unexpected error and needs to close.\n\n"
+            "xkoranate ran into an unexpected error. Save your work under a new "
+            "name, then restart xkoranate.\n\n"
             "A log file with details was saved to:\n%s\n\n"
             "Please attach that file if you report this issue." % logFilePath()
         )

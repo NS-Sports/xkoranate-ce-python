@@ -9,6 +9,7 @@ from .xmlsportreader import XkorXmlSportReader
 class XkorXmlIndex:
     def __init__(self):
         self.index = {}  # std::map<QString, QString>: sorted by key
+        self.sports = {}  # the same keys -> the sport each file holds
 
     def insert(self, filename):
         # parse the XML file
@@ -18,7 +19,9 @@ class XkorXmlIndex:
         else:
             # the key controls alphabetization in the sport list
             # I don’t know why the sport list can’t be sorted explicitly
-            self.index[r.sport().alphabetizedName()] = filename
+            key = r.sport().alphabetizedName()
+            self.index[key] = filename
+            self.sports[key] = r.sport()
 
     def traverse(self, dir):
         # initialize a QDir to the desired directory
@@ -50,3 +53,6 @@ class XkorXmlIndex:
     def getAllFiles(self):
         # std::map iterates in sorted-key order
         return dict(sorted(self.index.items()))
+
+    def getAllSports(self):
+        return [self.sports[key] for key in sorted(self.sports)]

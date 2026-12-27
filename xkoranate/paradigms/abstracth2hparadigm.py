@@ -210,18 +210,16 @@ class XkorAbstractH2HParadigm(XkorAbstractParadigm):
                       else homeSkill / (homeSkill + awaySkill))
         return skillCoeff * skillRatio + skillOffset + homeAdvantage
 
-    def _binomialDraw(self, n, p, trace=False):
+    def _binomialDraw(self, n, p):
         """How many of `n` attempts succeed at `p` each, drawn with one
         uniform number; -1 if rounding leaves that number past the last
-        cumulative probability. `trace` echoes a hit to stderr."""
+        cumulative probability."""
         rand = self.s.randUniform()
         acc = 0.0
         pI = math.pow(1 - p, n)  # probability of 0 successes
         for i in range(n + 1):
             acc += pI
             if rand < acc:
-                if trace:
-                    print(i, rand, acc, file=sys.stderr)
                 return i
             # calculate probability of i + 1 successes
             pI *= (n - i) * p / ((i + 1) * (1 - p))
@@ -572,21 +570,13 @@ class XkorAbstractH2HParadigm(XkorAbstractParadigm):
             scoreValue = 1
             ggPointProbs = self.readOptionList("goldenGoalPointProbs")
             pointValues = self.readOptionList("pointValues")
-            # C++: if(ggPointProbs == QVariant()) — in Qt4 a List variant never
-            # compares equal to an invalid QVariant, so this branch is dead
-            # code; preserved here for fidelity
-            if False:
-                scoreValue = toInt(pointValues[0])
-            else:
-                rand = self.s.randUniform()
-                probAcc = 0.0
-                currentValue = 0
-                for i in ggPointProbs:
-                    probAcc += toDouble(i)
-                    if rand < probAcc:
-                        scoreValue = toInt(pointValues[currentValue])
-                        break
-                    currentValue += 1
+            rand = self.s.randUniform()
+            probAcc = 0.0
+            for i, prob in enumerate(ggPointProbs):
+                probAcc += toDouble(prob)
+                if rand < probAcc:
+                    scoreValue = toInt(pointValues[i])
+                    break
 
             homeSkill = home.athlete.rpSkill
             awaySkill = away.athlete.rpSkill

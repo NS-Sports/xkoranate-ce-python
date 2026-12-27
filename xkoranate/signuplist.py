@@ -24,7 +24,9 @@ class XkorSignupList:
             # 0.0 would generate everyone's worst performance rather than an
             # average one.
             return 0.5
-        return (rank - self.min) / (self.max - self.min)
+        # paradigms take roots and logarithms of this, so anyone below the
+        # minimum (from a file, or a minimum raised later) plays as the minimum
+        return max(0.0, (rank - self.min) / (self.max - self.min))
 
     def athletes(self):
         return list(self.ath)

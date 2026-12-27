@@ -1,7 +1,7 @@
 """The participants page: the skill range and the modes it is derived in."""
 
 import pytest
-from builders import make_athletes, make_signup_list
+from builders import LISA, make_athletes, make_signup_list
 
 from xkoranate.signuplist import XkorSignupList
 from xkoranate.signuplisteditor.signuplisteditor import XkorSignupListEditor
@@ -96,3 +96,30 @@ def test_importing_leaves_a_ceiling_above_the_field_alone(editor, tmp_path):
     importFile(editor, tmp_path, [91, 42])
 
     assert editor.maxRank.value() == pytest.approx(100.0)
+
+
+def test_importing_lowers_the_minimum_to_the_weakest_participant(editor, tmp_path):
+    editor.setData(signupList([50.0], maxRank=100.0))
+
+    importFile(editor, tmp_path, [91, -20])
+
+    assert editor.minRank.value() == pytest.approx(-20.0)
+    assert editor.data().adjustRank(-20) == 0
+    assert editor.data().adjustRank(91) == pytest.approx(111 / 120)
+
+
+def test_importing_leaves_a_minimum_below_the_field_alone(editor, tmp_path):
+    editor.setData(signupList([50.0], maxRank=100.0))
+
+    importFile(editor, tmp_path, [91, 42])
+
+    assert editor.minRank.value() == 0
+
+
+def test_importing_keeps_the_minimum_at_0_where_the_formula_needs_it(editor, sport_index, tmp_path):
+    editor.setSport(XkorXmlSportReader(sport_index.lookup(LISA)).sport(), {})
+
+    importFile(editor, tmp_path, [1500, -20])
+
+    assert editor.minRank.value() == 0
+    assert editor.data().adjustRank(-20) == 0

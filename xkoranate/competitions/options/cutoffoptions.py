@@ -1,17 +1,8 @@
 from PySide6.QtWidgets import QFormLayout, QGridLayout, QLabel, QSpinBox
 
 from xkoranate.abstractoptionswidget import XkorAbstractOptionsWidget
+from xkoranate.competitions.qualification import ordinal
 from xkoranate.variant import toInt
-
-
-def _placeSuffix(n):
-    if n % 10 == 1 and n != 11:
-        return "st"
-    if n % 10 == 2 and n != 12:
-        return "nd"
-    if n % 10 == 3 and n != 13:
-        return "rd"
-    return "th"
 
 
 class XkorCutoffOptions(XkorAbstractOptionsWidget):
@@ -55,4 +46,4 @@ class XkorCutoffOptions(XkorAbstractOptionsWidget):
         if value == 0:
             self.explanation.setText(self.noCutoffText)
         else:
-            self.explanation.setText(self.cutoffText % ("%d%s" % (value, _placeSuffix(value))))
+            self.explanation.setText(self.cutoffText % ordinal(value))

@@ -60,11 +60,17 @@ class XkorTableRow:
     def h2hGoalsFor(self, teams):
         return self._h2hSum(teams, lambda j: j.goalsFor(self.n))
 
-    def h2hPoints(self, teams):
-        return self._h2hSum(teams, lambda j: j.points(self.n))
+    def h2hRow(self, teams):
+        """This team's row counting only its games against `teams`."""
+        rval = XkorTableRow(self.n)
+        for i in teams:
+            for j in self.h2hResults.get(i, []):
+                rval.insertMatch(i, j.goalsFor(self.n), j.goalsAgainst(self.n),
+                                 j.team1 == self.n, j.decider, j.cross)
+        return rval
 
     def h2hWins(self, teams):
-        return self._h2hSum(teams, lambda j: 1 if j.points(self.n) == 3 else 0)
+        return self._h2hSum(teams, lambda j: 1 if j.goalDifference(self.n) > 0 else 0)
 
     def _bump(self, key, n=1):
         self.scores[key] = self.scores.get(key, 0.0) + n
@@ -72,10 +78,10 @@ class XkorTableRow:
     def insertMatch(self, t2name, t1score, t2score, home, decider=None, cross=False):
         if home:
             self.h2hResults.setdefault(t2name, []).insert(
-                0, XkorTableMatch(self.n, t2name, t1score, t2score, decider))
+                0, XkorTableMatch(self.n, t2name, t1score, t2score, decider, cross))
         else:
             self.h2hResults.setdefault(t2name, []).insert(
-                0, XkorTableMatch(t2name, self.n, t2score, t1score, decider))
+                0, XkorTableMatch(t2name, self.n, t2score, t1score, decider, cross))
             self._bump("_awayGoals", t1score)
         self._bump("_played")
         if t1score > t2score:

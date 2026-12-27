@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QFileDialog, QHeaderView
 
 from ..athlete import XkorAthlete
 from ..icons import icon_action
-from ..ui.dialogs import parent_folder, resolved_search_path
+from ..ui.dialogs import parent_folder, read_text_file, resolved_search_path
 from ..ui.fonts import column_width_for
 from ..uuids import parseAssignedUuid, uuidToString
 from ..variant import qNumber, toDouble, toString
@@ -88,11 +88,8 @@ class XkorAthleteWidget(XkorAbstractAthleteWidget):
             return
 
         if filename != "":
-            # a file that can't be read, or isn't UTF-8, imports nothing
-            try:
-                with open(filename, "r", encoding="utf-8") as f:
-                    lines = f.read().splitlines()
-            except (OSError, UnicodeDecodeError):
+            text = read_text_file(self, filename)
+            if text is None:
                 return
 
             # isInUse silences listIsEdited while the items go in, so it must
@@ -100,7 +97,7 @@ class XkorAthleteWidget(XkorAbstractAthleteWidget):
             # the list would go unsaved
             self.isInUse = True
             try:
-                for line in lines:
+                for line in text.splitlines():
                     l = line.split(";")
                     if len(l) >= 3:
                         athleteName = l[0].strip()
@@ -152,11 +149,17 @@ class XkorAthleteWidget(XkorAbstractAthleteWidget):
                 item.setTextAlignment(i, Qt.AlignRight)
 
     def setAthletes(self, athletes):
-        self.treeWidget.clear()
-        for i in athletes:
-            item = _AthleteTreeWidgetItem(self.treeWidget, self.m_columnTypes)
-            item.setFlags(item.flags() | Qt.ItemIsEditable)
-            self.initItem(item, i.name, i.id, i.nation, i.skill, i.properties)
+        # one listChanged at the end: listeners re-read the whole list, and
+        # doing that for every cell took seconds with a few hundred people
+        self.isInUse = True
+        try:
+            self.treeWidget.clear()
+            for i in athletes:
+                item = _AthleteTreeWidgetItem(self.treeWidget, self.m_columnTypes)
+                item.setFlags(item.flags() | Qt.ItemIsEditable)
+                self.initItem(item, i.name, i.id, i.nation, i.skill, i.properties)
+        finally:
+            self.isInUse = False
         self.listChanged.emit()
 
     def setMaxRank(self, newMax):
